@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blitz Redesign - Smooth vs Steps</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 320px;
+            height: 692px;
+            background: #0a0a0a;
+            border-radius: 44px;
+            padding: 12px;
+            border: 2px solid #1a1a1a;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #0c0c0c;
+            border-radius: 36px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Currency Bar */
+        .currency-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px 16px 8px;
+        }
+
+        .currency-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .currency-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .currency-icon.coins { background: linear-gradient(135deg, #FFD700, #FFA500); }
+        .currency-icon.gems { background: linear-gradient(135deg, #E040FB, #9C27B0); }
+        .currency-icon.cash { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+
+        .add-btn {
+            color: #4CAF50;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px 12px;
+        }
+
+        .back-btn {
+            color: #fff;
+            font-size: 20px;
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #FF6B4A, #FF8F6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .help-btn {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            color: #555;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 16px;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 20px;
+            border: 1px solid #2a2a2a;
+            background: transparent;
+            color: #666;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab.active {
+            background: #1a1a1a;
+            border-color: #333;
+            color: #fff;
+        }
+
+        .tab-icon {
+            font-size: 12px;
+        }
+
+        /* Graph Section */
+        .graph-section {
+            flex: 1;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .payout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .max-payout {
+            color: #FF6B4A;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .max-payout-label {
+            color: #555;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .score-label {
+            color: #555;
+            font-size: 11px;
+            text-align: right;
+        }
+
+        /* Graph Container */
+        .graph-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            min-height: 200px;
+        }
+
+        .graph {
+            flex: 1;
+            position: relative;
+            margin-right: 45px;
+        }
+
+        .graph-area {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            bottom: 30px;
+        }
+
+        .graph-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Y-axis */
+        .y-axis {
+            position: absolute;
+            right: 0;
+            top: 10px;
+            bottom: 30px;
+            width: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .y-label {
+            color: #333;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* Multiplier Badges */
+        .badge {
+            position: absolute;
+            background: #22C55E;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .badge.break-even {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            padding: 16px 20px;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        /* Wager Stepper */
+        .wager-control {
+            flex: 1;
+            background: #161616;
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .stepper-btn {
+            width: 40px;
+            height: 44px;
+            background: #0c0c0c;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .stepper-btn:hover {
+            background: #1a1a1a;
+        }
+
+        .stepper-btn:active {
+            transform: scale(0.95);
+        }
+
+        .wager-amount {
+            flex: 1;
+            text-align: center;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            flex: 1;
+            background: #161616;
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #666;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .mode-btn.active {
+            background: #0c0c0c;
+            color: #fff;
+        }
+
+        .mode-btn .mode-icon {
+            font-size: 16px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+        }
+
+        .mode-btn .mode-icon svg {
+            width: 20px;
+            height: 14px;
+        }
+
+        /* Play Button */
+        .play-button {
+            width: 100%;
+            background: #FF6B35;
+            color: #fff;
+            border: none;
+            padding: 18px;
+            border-radius: 28px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .play-button:hover {
+            background: #FF7D4D;
+        }
+
+        .play-button:active {
+            transform: scale(0.98);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 8px;
+            border-top: 1px solid #1a1a1a;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #555;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: #FF6B35;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            height: 20px;
+        }
+
+        /* Transitions for graph */
+        .graph-line {
+            transition: d 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="screen">
+            <!-- Currency Bar -->
+            <div class="currency-bar">
+                <div class="currency-item">
+                    <div class="currency-icon coins"></div>
+                    <span>15/25</span>
+                </div>
+                <div class="currency-item">
+                    <div class="currency-icon gems"></div>
+                    <span>200</span>
+                </div>
+                <div class="currency-item">
+                    <div class="currency-icon cash"></div>
+                    <span>$34.80</span>
+                </div>
+                <span class="add-btn">+</span>
+            </div>
+
+            <!-- Header -->
+            <div class="header">
+                <span class="back-btn">←</span>
+                <span class="header-title">Chaos Cannon</span>
+                <span class="help-btn">?</span>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab">
+                    <span class="tab-icon">○</span>
+                    Free
+                </button>
+                <button class="tab">
+                    <span class="tab-icon">⚔</span>
+                    1v1
+                </button>
+                <button class="tab active">
+                    <span class="tab-icon">⚡</span>
+                    Blitz
+                </button>
+                <button class="tab">
+                    <span class="tab-icon">🔥</span>
+                    Streak
+                </button>
+            </div>
+
+            <!-- Graph Section -->
+            <div class="graph-section">
+                <div class="payout-header">
+                    <div>
+                        <div class="max-payout" id="max-payout">$4.50</div>
+                        <div class="max-payout-label">Max payout</div>
+                    </div>
+                    <div class="score-label">SCORE</div>
+                </div>
+
+                <div class="graph-container">
+                    <div class="graph">
+                        <div class="graph-area">
+                            <svg class="graph-svg" viewBox="0 0 200 150" preserveAspectRatio="none" id="graph-svg">
+                                <!-- Grid lines -->
+                                <line x1="0" y1="30" x2="200" y2="30" stroke="#1a1a1a" stroke-width="1"/>
+                                <line x1="0" y1="60" x2="200" y2="60" stroke="#1a1a1a" stroke-width="1"/>
+                                <line x1="0" y1="90" x2="200" y2="90" stroke="#1a1a1a" stroke-width="1"/>
+                                <line x1="0" y1="120" x2="200" y2="120" stroke="#1a1a1a" stroke-width="1"/>
+
+                                <!-- The curve/steps path -->
+                                <path id="distribution-path"
+                                      d=""
+                                      stroke="#888"
+                                      stroke-width="2.5"
+                                      fill="none"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- Badges (up to 5 multiplier badges) -->
+                        <div class="badge" id="badge-m1" style="display: none;">1x</div>
+                        <div class="badge" id="badge-m2" style="display: none;">1.5x</div>
+                        <div class="badge" id="badge-m3" style="display: none;">2x</div>
+                        <div class="badge" id="badge-m4" style="display: none;">2.5x</div>
+                        <div class="badge" id="badge-m5" style="display: none;">3x</div>
+                    </div>
+
+                    <div class="y-axis">
+                        <span class="y-label">7793</span>
+                        <span class="y-label">6256</span>
+                        <span class="y-label">4117</span>
+                        <span class="y-label">2279</span>
+                        <span class="y-label">1020</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section">
+                <div class="controls-row">
+                    <!-- Wager Selector (Half Width) -->
+                    <div class="wager-control">
+                        <button class="stepper-btn" id="decrease">−</button>
+                        <div class="wager-amount">$<span id="wager-amount">1.50</span></div>
+                        <button class="stepper-btn" id="increase">+</button>
+                    </div>
+
+                    <!-- Smooth/Steps Toggle (Half Width) -->
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" id="smooth-btn" data-mode="smooth">
+                            <span class="mode-icon">
+                                <svg viewBox="0 0 24 16">
+                                    <path d="M 2 14 Q 8 12, 12 8 T 22 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            Smooth
+                        </button>
+                        <button class="mode-btn" id="steps-btn" data-mode="steps">
+                            <span class="mode-icon">
+                                <svg viewBox="0 0 24 16">
+                                    <path d="M 2 14 L 8 14 L 8 10 L 14 10 L 14 6 L 20 6 L 20 2 L 22 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            Steps
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Full Width Play Button -->
+                <button class="play-button" id="play-btn">Play</button>
+            </div>
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav">
+                <div class="nav-item">
+                    <span class="nav-icon">🏆</span>
+                    <span>Results</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Leagues</span>
+                </div>
+                <div class="nav-item active">
+                    <span class="nav-icon">🎮</span>
+                    <span>Play</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">💎</span>
+                    <span>Rewards</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">👤</span>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Wager amounts
+        const wagers = [0.50, 1.00, 1.50, 2.00, 3.00, 5.00];
+        let wagerIndex = 2;
+        let currentMode = 'smooth';
+
+        // Distribution sets with varying lengths (2-5 steps), max up to 10x
+        const distributionSets = [
+            // 2 steps
+            [1.5, 3.0],                      // Simple
+            [2.0, 5.0],                      // Medium risk
+            [1.5, 10.0],                     // High risk jackpot
+
+            // 3 steps
+            [1.2, 2.5, 5.0],                 // Balanced 3
+            [0.8, 2.0, 7.0],                 // Back-loaded 3
+            [1.5, 3.0, 4.5],                 // Even growth 3
+            [2.0, 4.0, 10.0],                // Jackpot 3
+
+            // 4 steps
+            [1.0, 2.0, 3.5, 5.0],            // Standard 4
+            [0.5, 1.5, 4.0, 8.0],            // High variance 4
+            [1.2, 2.0, 3.0, 4.0],            // Tight spread 4
+            [0.8, 2.5, 5.0, 10.0],           // Jackpot 4
+            [1.5, 2.5, 4.0, 6.0],            // Medium 4
+
+            // 5 steps
+            [1.0, 2.0, 3.0, 5.0, 7.0],       // Even spread 5
+            [0.5, 1.5, 3.0, 6.0, 10.0],      // Extreme variance 5
+            [1.2, 1.8, 2.5, 3.5, 5.0],       // Conservative 5
+            [0.8, 2.0, 4.0, 6.5, 9.0],       // Wide 5
+            [1.0, 1.5, 2.5, 4.5, 8.0],       // Back-loaded 5
+        ];
+
+        let currentDistribution = distributionSets[3]; // Start with a 3-step
+        let distributionIndex = 3;
+
+        // Elements
+        const wagerDisplay = document.getElementById('wager-amount');
+        const maxPayoutDisplay = document.getElementById('max-payout');
+        const decreaseBtn = document.getElementById('decrease');
+        const increaseBtn = document.getElementById('increase');
+        const smoothBtn = document.getElementById('smooth-btn');
+        const stepsBtn = document.getElementById('steps-btn');
+        const playBtn = document.getElementById('play-btn');
+        const distributionPath = document.getElementById('distribution-path');
+
+        // All badge elements
+        const badges = [
+            document.getElementById('badge-m1'),
+            document.getElementById('badge-m2'),
+            document.getElementById('badge-m3'),
+            document.getElementById('badge-m4'),
+            document.getElementById('badge-m5'),
+        ];
+
+        // Generate smooth path based on distribution (variable length)
+        function generateSmoothPath(dist) {
+            const maxMult = Math.max(...dist);
+            const yScale = (mult) => 145 - (mult / maxMult) * 140;
+            const n = dist.length;
+
+            // Calculate x positions evenly distributed
+            const xStep = 200 / n;
+
+            let path = `M 0 145`;
+
+            for (let i = 0; i < n; i++) {
+                const x = (i + 1) * xStep;
+                const y = yScale(dist[i]);
+                const prevY = i === 0 ? 145 : yScale(dist[i-1]);
+                const cpX = x - xStep/2;
+                const cpY = (prevY + y) / 2;
+                path += ` Q ${cpX} ${cpY}, ${x} ${y}`;
+            }
+
+            return path;
+        }
+
+        // Generate steps path based on distribution (variable length)
+        function generateStepsPath(dist) {
+            const maxMult = Math.max(...dist);
+            const yScale = (mult) => 145 - (mult / maxMult) * 140;
+            const n = dist.length;
+
+            // Calculate x positions evenly distributed
+            const xStep = 200 / n;
+
+            let path = `M 0 145`;
+
+            for (let i = 0; i < n; i++) {
+                const x1 = i * xStep;
+                const x2 = (i + 1) * xStep;
+                const y = yScale(dist[i]);
+                path += ` L ${x1} ${y} L ${x2} ${y}`;
+            }
+
+            return path;
+        }
+
+        function updateWager() {
+            const wager = wagers[wagerIndex];
+            wagerDisplay.textContent = wager.toFixed(2);
+
+            // Max payout is the highest multiplier in current distribution
+            const maxMult = Math.max(...currentDistribution);
+            const maxPayout = (wager * maxMult).toFixed(2);
+            maxPayoutDisplay.textContent = '$' + maxPayout;
+        }
+
+        function updateBadges() {
+            const dist = currentDistribution;
+            const n = dist.length;
+            const maxMult = Math.max(...dist);
+
+            // Calculate Y positions based on multipliers
+            const yScale = (mult) => 10 + (1 - mult / maxMult) * 120;
+            const xStep = 180 / n; // Slightly less than graph width to fit badges
+
+            // Hide all badges first
+            badges.forEach(badge => {
+                badge.style.display = 'none';
+            });
+
+            if (currentMode === 'smooth') {
+                // In smooth mode, only show last 2 badges
+                const showCount = Math.min(2, n);
+                for (let i = n - showCount; i < n; i++) {
+                    const badge = badges[i];
+                    if (badge) {
+                        badge.textContent = dist[i] + 'x';
+                        badge.style.display = 'block';
+                        badge.style.top = yScale(dist[i]) + 'px';
+                        badge.style.left = ((i + 1) * xStep) + 'px';
+                    }
+                }
+            } else {
+                // In steps mode, show all badges
+                for (let i = 0; i < n; i++) {
+                    const badge = badges[i];
+                    if (badge) {
+                        badge.textContent = dist[i] + 'x';
+                        badge.style.display = 'block';
+                        badge.style.top = yScale(dist[i]) + 'px';
+                        badge.style.left = (i * xStep + 10) + 'px';
+                    }
+                }
+            }
+        }
+
+        function updateGraph() {
+            if (currentMode === 'smooth') {
+                distributionPath.setAttribute('d', generateSmoothPath(currentDistribution));
+            } else {
+                distributionPath.setAttribute('d', generateStepsPath(currentDistribution));
+            }
+            updateBadges();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            smoothBtn.classList.toggle('active', mode === 'smooth');
+            stepsBtn.classList.toggle('active', mode === 'steps');
+            updateGraph();
+        }
+
+        function generateNewDistribution() {
+            // Pick a random distribution different from current
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * distributionSets.length);
+            } while (newIndex === distributionIndex && distributionSets.length > 1);
+
+            distributionIndex = newIndex;
+            currentDistribution = distributionSets[distributionIndex];
+
+            // Log for debugging
+            console.log(`New distribution (${currentDistribution.length} steps): ${currentDistribution.map(m => m + 'x').join(', ')}`);
+
+            updateWager();
+            updateGraph();
+        }
+
+        // Event Listeners
+        decreaseBtn.addEventListener('click', () => {
+            if (wagerIndex > 0) {
+                wagerIndex--;
+                updateWager();
+            }
+        });
+
+        increaseBtn.addEventListener('click', () => {
+            if (wagerIndex < wagers.length - 1) {
+                wagerIndex++;
+                updateWager();
+            }
+        });
+
+        smoothBtn.addEventListener('click', () => setMode('smooth'));
+        stepsBtn.addEventListener('click', () => setMode('steps'));
+
+        playBtn.addEventListener('click', () => {
+            generateNewDistribution();
+        });
+
+        // Initialize
+        updateWager();
+        updateGraph();
+    </script>
+</body>
+</html>
