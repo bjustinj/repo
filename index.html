@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Friends Battle - Lobby</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 390px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #0a0a0a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header - Exact Figma Match */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: transparent;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4a90a4 0%, #2d5a6b 100%);
+            border: 2px solid #3a3a3a;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .level-badge {
+            background: #1a1a1a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .level-badge .crown {
+            color: #fbbf24;
+            font-size: 12px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        .currency-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #1a1a1a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #2a2a2a;
+        }
+
+        .currency-badge.gems .icon {
+            color: #a855f7;
+        }
+
+        .currency-badge.cash .icon {
+            color: #22c55e;
+        }
+
+        .currency-badge.cash .plus {
+            color: #22c55e;
+            margin-left: 2px;
+        }
+
+        /* Game Banner - Exact Figma Match */
+        .game-banner {
+            position: relative;
+            height: 160px;
+            background: linear-gradient(180deg, #1a4a6e 0%, #0d2a3d 50%, #0a0a0a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .banner-rocks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.6;
+        }
+
+        .rock {
+            position: absolute;
+            background: #2d4a5a;
+            border-radius: 4px;
+        }
+
+        .rock-1 { width: 40px; height: 30px; top: 20px; right: 30px; transform: rotate(15deg); }
+        .rock-2 { width: 25px; height: 20px; top: 50px; right: 60px; transform: rotate(-10deg); }
+        .rock-3 { width: 35px; height: 25px; top: 80px; left: 20px; transform: rotate(20deg); }
+
+        .game-title {
+            font-size: 36px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(180deg, #ff8a50 0%, #ff6b35 50%, #e85a25 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            line-height: 1.1;
+            z-index: 1;
+            text-shadow: 0 4px 30px rgba(255, 107, 53, 0.5);
+        }
+
+        .back-btn, .help-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .back-btn { left: 16px; }
+        .help-btn { right: 16px; font-size: 16px; font-weight: 600; }
+
+        /* Mode Tabs - Exact Figma Match */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            background: #0a0a0a;
+        }
+
+        .mode-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mode-tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: transparent;
+            border: 1.5px solid #3a3a3a;
+            color: #888888;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .mode-tab.active {
+            background: #1a1a1a;
+            border-color: #4a4a4a;
+            color: #ffffff;
+        }
+
+        .mode-tab .icon {
+            font-size: 14px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            background: #0a0a0a;
+            min-height: calc(100vh - 340px);
+            padding-bottom: 100px;
+        }
+
+        /* Screen Container */
+        .screen {
+            display: none;
+            padding: 0 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Wager Selector - Exact Figma Match */
+        .wager-selector {
+            text-align: center;
+            padding: 40px 0 20px;
+        }
+
+        .wager-label {
+            color: #666666;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .wager-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .wager-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            border: none;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 300;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .wager-btn:hover:not(:disabled) {
+            background: #2a2a2a;
+        }
+
+        .wager-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .wager-btn.guest-disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .wager-amount {
+            font-size: 56px;
+            font-weight: 700;
+            color: #ffffff;
+            min-width: 120px;
+        }
+
+        .entry-fee {
+            color: #ff6b35;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Step Indicator - Exact Figma Match */
+        .wager-steps {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin: 30px 0;
+            padding: 0 10px;
+        }
+
+        .wager-step {
+            flex: 1;
+            max-width: 28px;
+            height: 40px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #2a2a2a;
+        }
+
+        .wager-step:hover:not(.guest-disabled) {
+            background: #2a2a2a;
+        }
+
+        .wager-step.active {
+            background: #22c55e;
+            border-color: #22c55e;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+        }
+
+        .wager-step.guest-disabled {
+            cursor: not-allowed;
+        }
+
+        /* Primary Button - Exact Figma Match */
+        .primary-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(180deg, #ff7a45 0%, #ff5722 100%);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(255, 87, 34, 0.4);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 87, 34, 0.5);
+        }
+
+        .primary-btn:disabled {
+            background: #2a2a2a;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .primary-btn.ready-state {
+            background: linear-gradient(180deg, #34d399 0%, #22c55e 100%);
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .primary-btn .btn-icon {
+            font-size: 16px;
+        }
+
+        /* Bottom Navigation - Exact Figma Match */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 390px;
+            background: #0a0a0a;
+            border-top: 1px solid #1a1a1a;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 28px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #666666;
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 4px 12px;
+        }
+
+        .nav-item.active {
+            color: #ff6b35;
+        }
+
+        .nav-item .nav-icon {
+            font-size: 22px;
+        }
+
+        /* Lobby Selection Screen */
+        .lobby-title {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .lobby-title h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .lobby-title p {
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .lobby-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .lobby-option {
+            background: #111111;
+            border: 1px solid #222222;
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lobby-option:hover {
+            border-color: #ff6b35;
+            background: #151515;
+        }
+
+        .lobby-option-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff7a45 0%, #ff5722 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .lobby-option-text h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+
+        .lobby-option-text p {
+            color: #666666;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        /* Create Lobby Screen */
+        .lobby-code-section {
+            background: #111111;
+            border: 1px solid #222222;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .lobby-code-label {
+            color: #666666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .lobby-code {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: 10px;
+            color: #ff6b35;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 10px 20px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 25px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #2a2a2a;
+        }
+
+        .copy-btn.copied {
+            background: #22c55e;
+            border-color: #22c55e;
+        }
+
+        .waiting-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .waiting-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .waiting-dot {
+            width: 10px;
+            height: 10px;
+            background: #ff6b35;
+            border-radius: 50%;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        .waiting-dot:nth-child(2) { animation-delay: 0.2s; }
+        .waiting-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .waiting-text {
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .share-section {
+            background: #111111;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .share-section p {
+            color: #666666;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .share-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            transition: transform 0.2s;
+        }
+
+        .share-btn:hover { transform: scale(1.1); }
+        .share-btn.imessage { background: #34c759; }
+        .share-btn.whatsapp { background: #25d366; }
+        .share-btn.discord { background: #5865f2; }
+        .share-btn.more { background: #2a2a2a; }
+
+        .secondary-btn {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: 1.5px solid #2a2a2a;
+            border-radius: 30px;
+            color: #888888;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+        }
+
+        .secondary-btn:hover {
+            border-color: #ff6b35;
+            color: #ff6b35;
+        }
+
+        /* Join Lobby Screen */
+        .code-input-section {
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        .code-input-label {
+            color: #666666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .code-input-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .code-digit {
+            width: 56px;
+            height: 68px;
+            background: #111111;
+            border: 2px solid #2a2a2a;
+            border-radius: 12px;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .code-digit:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .code-digit.filled {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .code-digit.error {
+            border-color: #ef4444;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .code-hint {
+            color: #555555;
+            font-size: 13px;
+            margin-top: 16px;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        /* Connected Lobby Screen */
+        .connected-header {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+
+        .connected-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .connected-header p {
+            color: #666666;
+            font-size: 13px;
+        }
+
+        .vs-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 20px 0;
+        }
+
+        .player-card {
+            background: #111111;
+            border: 2px solid #222222;
+            border-radius: 16px;
+            padding: 16px;
+            width: 110px;
+            text-align: center;
+        }
+
+        .player-card.host {
+            border-color: #ff6b35;
+        }
+
+        .player-card.guest {
+            border-color: #8b5cf6;
+        }
+
+        .player-card.ready {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .player-card.ready.host {
+            border-color: #22c55e;
+        }
+
+        .player-card.ready.guest {
+            border-color: #22c55e;
+        }
+
+        .player-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .player-card.host .player-avatar {
+            background: linear-gradient(135deg, #ff7a45 0%, #ff5722 100%);
+        }
+
+        .player-card.guest .player-avatar {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+        }
+
+        .player-card.ready .player-avatar::after {
+            content: "✓";
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 22px;
+            height: 22px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            border: 2px solid #111111;
+        }
+
+        .player-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .player-tag {
+            font-size: 10px;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .player-tag.host-tag {
+            color: #ff6b35;
+        }
+
+        .player-card.ready .player-tag {
+            color: #22c55e;
+        }
+
+        .vs-badge {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff7a45 0%, #ff5722 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .wager-section-connected {
+            background: #111111;
+            border: 1px solid #222222;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 10px 0;
+        }
+
+        .wager-section-connected.guest-view {
+            border-color: #333333;
+        }
+
+        .wager-locked-badge {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 20px;
+            color: #22c55e;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .wager-locked-badge.visible {
+            display: inline-flex;
+        }
+
+        .host-hint {
+            color: #555555;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .guest-hint {
+            display: none;
+            color: #a78bfa;
+            font-size: 13px;
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .guest-hint.visible {
+            display: block;
+        }
+
+
+        /* Countdown Overlay */
+        .countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .countdown-overlay.active {
+            display: flex;
+        }
+
+        .countdown-number {
+            font-size: 140px;
+            font-weight: 800;
+            color: #ff6b35;
+            animation: countPulse 1s ease infinite;
+        }
+
+        @keyframes countPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .countdown-text {
+            font-size: 18px;
+            color: #666666;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* Post-Game Screen */
+        .post-game-content {
+            text-align: center;
+            padding-top: 20px;
+        }
+
+        .result-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+
+        .result-icon.win {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.5);
+        }
+
+        .result-icon.loss {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-title.win {
+            color: #22c55e;
+        }
+
+        .result-title.loss {
+            color: #ef4444;
+        }
+
+        .result-subtitle {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: #111111;
+            border: 1px solid #222222;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .result-amount {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .result-amount.win {
+            color: #22c55e;
+        }
+
+        .result-amount.loss {
+            color: #ef4444;
+        }
+
+        .result-label {
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 24px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666666;
+            margin-top: 4px;
+        }
+
+        .rematch-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .rematch-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Fake Game Screen */
+        .game-screen-content {
+            text-align: center;
+            padding-top: 30px;
+        }
+
+        .game-timer {
+            font-size: 48px;
+            font-weight: 800;
+            color: #ff6b35;
+            margin-bottom: 20px;
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        .game-scores {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #111111;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .game-player {
+            text-align: center;
+            flex: 1;
+        }
+
+        .game-player-name {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 8px;
+        }
+
+        .game-player-score {
+            font-size: 36px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .game-player-score.winning {
+            color: #22c55e;
+        }
+
+        .game-vs {
+            font-size: 16px;
+            font-weight: 700;
+            color: #666666;
+            padding: 0 16px;
+        }
+
+        .game-canvas {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
+            border-radius: 16px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .game-ball {
+            width: 20px;
+            height: 20px;
+            background: #ff6b35;
+            border-radius: 50%;
+            position: absolute;
+            animation: ballMove 0.8s ease-in-out infinite alternate;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.6);
+        }
+
+        @keyframes ballMove {
+            0% { left: 20%; top: 30%; }
+            25% { left: 60%; top: 60%; }
+            50% { left: 40%; top: 20%; }
+            75% { left: 70%; top: 50%; }
+            100% { left: 30%; top: 70%; }
+        }
+
+        .game-paddle-left, .game-paddle-right {
+            position: absolute;
+            width: 8px;
+            height: 60px;
+            background: #22c55e;
+            border-radius: 4px;
+        }
+
+        .game-paddle-left {
+            left: 20px;
+            animation: paddleLeft 1.2s ease-in-out infinite;
+        }
+
+        .game-paddle-right {
+            right: 20px;
+            animation: paddleRight 1s ease-in-out infinite;
+        }
+
+        @keyframes paddleLeft {
+            0%, 100% { top: 30%; }
+            50% { top: 60%; }
+        }
+
+        @keyframes paddleRight {
+            0%, 100% { top: 50%; }
+            50% { top: 25%; }
+        }
+
+        .game-message {
+            color: #888888;
+            font-size: 14px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #22c55e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 50;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Demo Toggle */
+        .demo-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 200;
+            display: flex;
+            gap: 6px;
+        }
+
+        .demo-toggle button {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .demo-toggle button.active {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .demo-toggle button:not(.active) {
+            background: #1a1a1a;
+            color: #888888;
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo Toggle -->
+    <div class="demo-toggle">
+        <button id="toggle-host" class="active" onclick="setRole('host')">Host</button>
+        <button id="toggle-guest" onclick="setRole('guest')">Guest</button>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="avatar"></div>
+                <div class="level-badge">
+                    <span class="crown">👑</span>
+                    <span>15 / 25</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="currency-badge gems">
+                    <span class="icon">💎</span>
+                    <span>200</span>
+                </div>
+                <div class="currency-badge cash">
+                    <span class="icon">💵</span>
+                    <span>$34.80</span>
+                    <span class="plus">+</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Banner -->
+        <div class="game-banner">
+            <div class="banner-rocks">
+                <div class="rock rock-1"></div>
+                <div class="rock rock-2"></div>
+                <div class="rock rock-3"></div>
+            </div>
+            <button class="back-btn" onclick="goBack()">←</button>
+            <div class="game-title">CHAOS<br>CANNON</div>
+            <button class="help-btn">?</button>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+            <button class="mode-tab">
+                <span class="icon">💎</span> Free
+            </button>
+            <button class="mode-tab active">
+                <span class="icon">🌐</span> Friends
+            </button>
+            <button class="mode-tab">
+                <span class="icon">⚡</span> Blitz
+            </button>
+            <button class="mode-tab">
+                <span class="icon">🔥</span> Streak
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Screen: Lobby Selection -->
+            <div class="screen active" id="screen-lobby-select">
+                <div class="lobby-title">
+                    <h2>Play with Friends</h2>
+                    <p>Challenge your friend to a head-to-head match</p>
+                </div>
+
+                <div class="lobby-options">
+                    <div class="lobby-option" onclick="createLobby()">
+                        <div class="lobby-option-icon">🎮</div>
+                        <div class="lobby-option-text">
+                            <h3>Create Lobby</h3>
+                            <p>Generate a code and invite your friend</p>
+                        </div>
+                    </div>
+
+                    <div class="lobby-option" onclick="showScreen('screen-join-lobby')">
+                        <div class="lobby-option-icon">🔗</div>
+                        <div class="lobby-option-text">
+                            <h3>Join Lobby</h3>
+                            <p>Enter your friend's code to join</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen: Create Lobby -->
+            <div class="screen" id="screen-create-lobby">
+                <div class="lobby-title">
+                    <h2>Your Lobby</h2>
+                    <p>Share this code with your friend</p>
+                </div>
+
+                <div class="lobby-code-section">
+                    <div class="lobby-code-label">Lobby Code</div>
+                    <div class="lobby-code" id="generated-code">1234</div>
+                    <button class="copy-btn" id="copy-btn" onclick="copyCode()">
+                        📋 Copy Code
+                    </button>
+                </div>
+
+                <div class="waiting-section">
+                    <div class="waiting-dots">
+                        <div class="waiting-dot"></div>
+                        <div class="waiting-dot"></div>
+                        <div class="waiting-dot"></div>
+                    </div>
+                    <div class="waiting-text">Waiting for opponent to join...</div>
+                </div>
+
+                <div class="share-section">
+                    <p>Share invite link</p>
+                    <div class="share-buttons">
+                        <button class="share-btn imessage" onclick="shareVia('imessage')">💬</button>
+                        <button class="share-btn whatsapp" onclick="shareVia('whatsapp')">📱</button>
+                        <button class="share-btn discord" onclick="shareVia('discord')">🎮</button>
+                        <button class="share-btn more" onclick="shareVia('more')">⋯</button>
+                    </div>
+                </div>
+
+                <button class="secondary-btn" onclick="showScreen('screen-lobby-select')">Cancel</button>
+            </div>
+
+            <!-- Screen: Join Lobby -->
+            <div class="screen" id="screen-join-lobby">
+                <div class="lobby-title">
+                    <h2>Join Lobby</h2>
+                    <p>Enter the 4-character code from your friend</p>
+                </div>
+
+                <div class="code-input-section">
+                    <div class="code-input-label">Enter Code</div>
+                    <div class="code-input-container">
+                        <input type="text" class="code-digit" maxlength="1" data-index="0" oninput="handleCodeInput(this)" onkeydown="handleKeyDown(event, this)">
+                        <input type="text" class="code-digit" maxlength="1" data-index="1" oninput="handleCodeInput(this)" onkeydown="handleKeyDown(event, this)">
+                        <input type="text" class="code-digit" maxlength="1" data-index="2" oninput="handleCodeInput(this)" onkeydown="handleKeyDown(event, this)">
+                        <input type="text" class="code-digit" maxlength="1" data-index="3" oninput="handleCodeInput(this)" onkeydown="handleKeyDown(event, this)">
+                    </div>
+                    <div class="code-hint">Codes are not case-sensitive</div>
+                    <div class="error-message" id="join-error">Invalid code. Please try again.</div>
+                </div>
+
+                <button class="primary-btn" id="join-btn" onclick="joinLobby()" disabled>
+                    <span class="btn-icon">▶</span> Join Game
+                </button>
+                <button class="secondary-btn" onclick="showScreen('screen-lobby-select')">Back</button>
+            </div>
+
+            <!-- Screen: Connected Lobby -->
+            <div class="screen" id="screen-connected">
+                <div class="connected-header">
+                    <h2 id="connected-title">Set Wager & Ready Up</h2>
+                    <p id="connected-subtitle">Both players connected</p>
+                </div>
+
+                <div class="vs-container">
+                    <div class="player-card host" id="player-card-host">
+                        <div class="player-avatar">JJ</div>
+                        <div class="player-name">JustinJ</div>
+                        <div class="player-tag host-tag" id="player-tag-host">Host</div>
+                    </div>
+                    <div class="vs-badge">VS</div>
+                    <div class="player-card guest" id="player-card-guest">
+                        <div class="player-avatar">MK</div>
+                        <div class="player-name">MikeK</div>
+                        <div class="player-tag" id="player-tag-guest">Guest</div>
+                    </div>
+                </div>
+
+                <div class="wager-section-connected" id="wager-section">
+                    <div class="wager-selector" style="padding: 10px 0;">
+                        <div class="wager-label">WIN</div>
+                        <div class="wager-controls">
+                            <button class="wager-btn" onclick="adjustWager(-1)" id="wager-minus">−</button>
+                            <div class="wager-amount" id="wager-amount">$1</div>
+                            <button class="wager-btn" onclick="adjustWager(1)" id="wager-plus">+</button>
+                        </div>
+                        <div class="entry-fee" id="entry-fee">$0.60 Entry</div>
+                        <div class="wager-steps" id="wager-steps"></div>
+                        <div class="wager-locked-badge" id="wager-locked-badge">
+                            🔒 Wager Locked
+                        </div>
+                        <div class="host-hint" id="host-hint">Select wager and press Ready to lock it in</div>
+                        <div class="guest-hint" id="guest-hint">Waiting for host to set and lock the wager...</div>
+                    </div>
+                </div>
+
+                <button class="primary-btn" id="ready-btn" onclick="toggleReady()">
+                    🔒 Lock Wager & Ready
+                </button>
+                <button class="secondary-btn" onclick="leaveLobby()">Leave Lobby</button>
+            </div>
+
+            <!-- Screen: In-Game -->
+            <div class="screen" id="screen-game">
+                <div class="game-screen-content">
+                    <div class="game-timer" id="game-timer">0:30</div>
+
+                    <div class="game-scores">
+                        <div class="game-player">
+                            <div class="game-player-name">You</div>
+                            <div class="game-player-score" id="your-game-score">0</div>
+                        </div>
+                        <div class="game-vs">VS</div>
+                        <div class="game-player">
+                            <div class="game-player-name">MikeK</div>
+                            <div class="game-player-score" id="opponent-game-score">0</div>
+                        </div>
+                    </div>
+
+                    <div class="game-canvas">
+                        <div class="game-paddle-left"></div>
+                        <div class="game-ball"></div>
+                        <div class="game-paddle-right"></div>
+                    </div>
+
+                    <div class="game-message">Game in progress...</div>
+                </div>
+            </div>
+
+            <!-- Screen: Post-Game Results -->
+            <div class="screen" id="screen-post-game">
+                <div class="post-game-content">
+                    <div class="result-icon" id="result-icon">🏆</div>
+                    <div class="result-title" id="result-title">Victory!</div>
+                    <div class="result-subtitle" id="result-subtitle">You defeated MikeK</div>
+
+                    <div class="result-card">
+                        <div class="result-amount" id="result-amount">+$1.00</div>
+                        <div class="result-label" id="result-label">Winnings</div>
+                    </div>
+
+                    <div class="result-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-score">2,450</div>
+                            <div class="stat-label">Your Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-opponent">1,890</div>
+                            <div class="stat-label">Opponent</div>
+                        </div>
+                    </div>
+
+                    <button class="rematch-btn" onclick="requestRematch()">
+                        🔄 Rematch
+                    </button>
+                    <button class="primary-btn" onclick="leaveLobby()">
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <span class="nav-icon">🏆</span>
+                <span>Results</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">👑</span>
+                <span>Leagues</span>
+            </div>
+            <div class="nav-item active">
+                <span class="nav-icon">🎮</span>
+                <span>Play</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">🎁</span>
+                <span>Rewards</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay" id="countdown-overlay">
+        <div class="countdown-content">
+            <div class="countdown-number" id="countdown-number">3</div>
+            <div class="countdown-text">Game starting...</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Code copied!</div>
+
+    <script>
+        // Wager configuration
+        const wagerLevels = [
+            { win: 1, entry: 0.60 },
+            { win: 2, entry: 1.20 },
+            { win: 5, entry: 3.00 },
+            { win: 10, entry: 6.00 },
+            { win: 20, entry: 12.00 },
+            { win: 50, entry: 30.00 },
+            { win: 100, entry: 60.00 },
+            { win: 200, entry: 120.00 },
+            { win: 500, entry: 300.00 },
+            { win: 1000, entry: 600.00 }
+        ];
+
+        let currentWagerIndex = 0;
+        let isHost = true;
+        let hostReady = false;
+        let guestReady = false;
+        let wagerLocked = false;
+
+        // Initialize wager steps
+        function initWagerSteps() {
+            const containers = ['wager-steps', 'wager-steps-waiting'];
+            containers.forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (container) {
+                    container.innerHTML = '';
+                    wagerLevels.forEach((level, index) => {
+                        const step = document.createElement('div');
+                        step.className = 'wager-step' + (index === currentWagerIndex ? ' active' : '');
+                        step.onclick = () => setWagerIndex(index);
+                        container.appendChild(step);
+                    });
+                }
+            });
+            updateWagerDisplay();
+        }
+
+        function setWagerIndex(index) {
+            if (wagerLocked || !isHost) return;
+            currentWagerIndex = Math.max(0, Math.min(wagerLevels.length - 1, index));
+            updateWagerDisplay();
+            updateWagerSteps();
+        }
+
+        function adjustWager(delta) {
+            if (wagerLocked || !isHost) return;
+            setWagerIndex(currentWagerIndex + delta);
+        }
+
+        function updateWagerDisplay() {
+            const level = wagerLevels[currentWagerIndex];
+
+            ['wager-amount', 'wager-amount-waiting'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '$' + level.win;
+            });
+
+            ['entry-fee', 'entry-fee-waiting'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '$' + level.entry.toFixed(2) + ' Entry';
+            });
+
+            ['wager-minus', 'wager-minus-waiting'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = currentWagerIndex === 0;
+            });
+
+            ['wager-plus', 'wager-plus-waiting'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = currentWagerIndex === wagerLevels.length - 1;
+            });
+        }
+
+        function updateWagerSteps() {
+            ['wager-steps', 'wager-steps-waiting'].forEach(containerId => {
+                const steps = document.querySelectorAll(`#${containerId} .wager-step`);
+                steps.forEach((step, index) => {
+                    step.classList.toggle('active', index === currentWagerIndex);
+                });
+            });
+        }
+
+        function setRole(role) {
+            isHost = role === 'host';
+            document.getElementById('toggle-host').classList.toggle('active', isHost);
+            document.getElementById('toggle-guest').classList.toggle('active', !isHost);
+            updateUIForRole();
+        }
+
+        function updateUIForRole() {
+            const wagerSection = document.getElementById('wager-section');
+            const hostHint = document.getElementById('host-hint');
+            const guestHint = document.getElementById('guest-hint');
+            const readyBtn = document.getElementById('ready-btn');
+            const wagerMinus = document.getElementById('wager-minus');
+            const wagerPlus = document.getElementById('wager-plus');
+            const steps = document.querySelectorAll('#wager-steps .wager-step');
+
+            if (isHost) {
+                wagerSection.classList.remove('guest-view');
+                hostHint.style.display = wagerLocked ? 'none' : 'block';
+                guestHint.classList.remove('visible');
+
+                if (!wagerLocked) {
+                    wagerMinus.classList.remove('guest-disabled');
+                    wagerPlus.classList.remove('guest-disabled');
+                    steps.forEach(s => s.classList.remove('guest-disabled'));
+                    readyBtn.innerHTML = '🔒 Lock Wager & Ready';
+                    readyBtn.disabled = false;
+                    readyBtn.classList.remove('ready-state');
+                } else {
+                    readyBtn.innerHTML = '✓ Ready!';
+                    readyBtn.classList.add('ready-state');
+                    readyBtn.disabled = true;
+                }
+            } else {
+                wagerSection.classList.add('guest-view');
+                hostHint.style.display = 'none';
+                wagerMinus.classList.add('guest-disabled');
+                wagerPlus.classList.add('guest-disabled');
+                steps.forEach(s => s.classList.add('guest-disabled'));
+
+                if (!wagerLocked) {
+                    guestHint.classList.add('visible');
+                    readyBtn.innerHTML = '⏳ Waiting for Host...';
+                    readyBtn.disabled = true;
+                    readyBtn.classList.remove('ready-state');
+                } else {
+                    guestHint.classList.remove('visible');
+                    if (!guestReady) {
+                        readyBtn.innerHTML = '✓ Ready Up';
+                        readyBtn.disabled = false;
+                        readyBtn.classList.remove('ready-state');
+                    } else {
+                        readyBtn.innerHTML = '✓ Ready!';
+                        readyBtn.classList.add('ready-state');
+                        readyBtn.disabled = true;
+                    }
+                }
+            }
+
+            const title = document.getElementById('connected-title');
+            const subtitle = document.getElementById('connected-subtitle');
+
+            if (!wagerLocked) {
+                title.textContent = isHost ? 'Set Wager & Ready Up' : 'Waiting for Host';
+                subtitle.textContent = 'Both players connected';
+            } else {
+                title.textContent = 'Ready to Battle!';
+                subtitle.textContent = 'Wager locked at $' + wagerLevels[currentWagerIndex].win;
+            }
+        }
+
+        function generateCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        document.getElementById('generated-code').textContent = generateCode();
+        initWagerSteps();
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'screen-join-lobby') {
+                resetCodeInputs();
+            }
+
+            if (screenId === 'screen-connected') {
+                // Reset player card states
+                document.getElementById('player-card-host').classList.remove('ready');
+                document.getElementById('player-card-guest').classList.remove('ready');
+                document.getElementById('player-tag-host').textContent = 'Host';
+                document.getElementById('player-tag-host').classList.add('host-tag');
+                document.getElementById('player-tag-guest').textContent = 'Guest';
+                initWagerSteps();
+                updateUIForRole();
+            }
+        }
+
+        let guestJoinTriggered = false;
+
+        function createLobby() {
+            isHost = true;
+            guestJoinTriggered = false;
+            document.getElementById('toggle-host').classList.add('active');
+            document.getElementById('toggle-guest').classList.remove('active');
+            document.getElementById('generated-code').textContent = '1234';
+            wagerLocked = false;
+            hostReady = false;
+            guestReady = false;
+            currentWagerIndex = 0;
+            initWagerSteps();
+            showScreen('screen-create-lobby');
+        }
+
+        function goBack() {
+            const activeScreen = document.querySelector('.screen.active');
+            if (activeScreen.id !== 'screen-lobby-select') {
+                showScreen('screen-lobby-select');
+            }
+        }
+
+        function copyCode() {
+            const code = document.getElementById('generated-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.getElementById('copy-btn');
+                btn.classList.add('copied');
+                btn.innerHTML = '✓ Copied!';
+                showToast('Code copied to clipboard!');
+
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '📋 Copy Code';
+                }, 2000);
+
+                // Trigger guest join after copying code (for demo)
+                if (!guestJoinTriggered && document.getElementById('screen-create-lobby').classList.contains('active')) {
+                    guestJoinTriggered = true;
+                    setTimeout(() => {
+                        if (document.getElementById('screen-create-lobby').classList.contains('active')) {
+                            showScreen('screen-connected');
+                            showToast('MikeK has joined the lobby!');
+                        }
+                    }, 2000);
+                }
+            });
+        }
+
+        function shareVia(platform) {
+            showToast(`Sharing via ${platform}...`);
+        }
+
+        function handleCodeInput(input) {
+            const value = input.value.toUpperCase();
+            input.value = value;
+
+            if (value) {
+                input.classList.add('filled');
+                const nextIndex = parseInt(input.dataset.index) + 1;
+                if (nextIndex < 4) {
+                    document.querySelector(`[data-index="${nextIndex}"]`).focus();
+                }
+            } else {
+                input.classList.remove('filled');
+            }
+
+            checkCodeComplete();
+        }
+
+        function handleKeyDown(event, input) {
+            if (event.key === 'Backspace' && !input.value) {
+                const prevIndex = parseInt(input.dataset.index) - 1;
+                if (prevIndex >= 0) {
+                    const prevInput = document.querySelector(`[data-index="${prevIndex}"]`);
+                    prevInput.focus();
+                    prevInput.value = '';
+                    prevInput.classList.remove('filled');
+                }
+            }
+        }
+
+        function checkCodeComplete() {
+            const inputs = document.querySelectorAll('.code-digit');
+            let complete = true;
+            inputs.forEach(input => {
+                if (!input.value) complete = false;
+            });
+            document.getElementById('join-btn').disabled = !complete;
+        }
+
+        function resetCodeInputs() {
+            const inputs = document.querySelectorAll('.code-digit');
+            inputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('filled', 'error');
+            });
+            document.getElementById('join-btn').disabled = true;
+            document.getElementById('join-error').classList.remove('visible');
+            inputs[0].focus();
+        }
+
+        function joinLobby() {
+            // Get entered code
+            const inputs = document.querySelectorAll('.code-digit');
+            let code = '';
+            inputs.forEach(input => code += input.value);
+
+            // Only accept "1234" as valid code
+            if (code.toUpperCase() !== '1234') {
+                inputs.forEach(input => input.classList.add('error'));
+                document.getElementById('join-error').classList.add('visible');
+
+                setTimeout(() => {
+                    inputs.forEach(input => input.classList.remove('error'));
+                }, 500);
+                return;
+            }
+
+            isHost = false;
+            document.getElementById('toggle-host').classList.remove('active');
+            document.getElementById('toggle-guest').classList.add('active');
+
+            wagerLocked = false;
+            hostReady = false;
+            guestReady = false;
+
+            // Start at a random wager level
+            currentWagerIndex = Math.floor(Math.random() * 3); // Start low (0-2)
+
+            showScreen('screen-connected');
+            showToast('Successfully joined lobby!');
+
+            // Simulate host adjusting wager in real-time
+            simulateHostAdjustingWager();
+        }
+
+        function simulateHostAdjustingWager() {
+            // Random target wager (somewhere in the middle-high range for variety)
+            const targetIndex = 3 + Math.floor(Math.random() * 5); // Target between index 3-7 ($10-$200)
+            const totalSteps = targetIndex - currentWagerIndex;
+            let stepCount = 0;
+
+            // Show initial message
+            setTimeout(() => {
+                if (!isHost && document.getElementById('screen-connected').classList.contains('active')) {
+                    showToast('Host is selecting wager...');
+                }
+            }, 800);
+
+            // Animate wager changes with varying delays to feel natural
+            function animateNextStep() {
+                if (stepCount < totalSteps && !isHost && document.getElementById('screen-connected').classList.contains('active')) {
+                    stepCount++;
+                    currentWagerIndex++;
+                    updateWagerDisplay();
+                    updateWagerSteps();
+
+                    // Add a visual pulse effect
+                    const amountEl = document.getElementById('wager-amount');
+                    if (amountEl) {
+                        amountEl.style.transform = 'scale(1.1)';
+                        amountEl.style.transition = 'transform 0.15s ease';
+                        setTimeout(() => {
+                            amountEl.style.transform = 'scale(1)';
+                        }, 150);
+                    }
+
+                    // Random delay between 400-900ms to feel like a real person
+                    const nextDelay = 400 + Math.random() * 500;
+                    setTimeout(animateNextStep, nextDelay);
+                } else if (!isHost && document.getElementById('screen-connected').classList.contains('active')) {
+                    // Maybe go back down a bit (like host is reconsidering)
+                    if (Math.random() > 0.5 && currentWagerIndex > 2) {
+                        setTimeout(() => {
+                            if (!isHost && document.getElementById('screen-connected').classList.contains('active') && !wagerLocked) {
+                                currentWagerIndex--;
+                                updateWagerDisplay();
+                                updateWagerSteps();
+
+                                const amountEl = document.getElementById('wager-amount');
+                                if (amountEl) {
+                                    amountEl.style.transform = 'scale(1.1)';
+                                    setTimeout(() => {
+                                        amountEl.style.transform = 'scale(1)';
+                                    }, 150);
+                                }
+
+                                // Then lock after another moment
+                                setTimeout(lockWagerAsHost, 800 + Math.random() * 600);
+                            }
+                        }, 600);
+                    } else {
+                        // Lock the wager after a short pause
+                        setTimeout(lockWagerAsHost, 800 + Math.random() * 600);
+                    }
+                }
+            }
+
+            // Start animation after initial delay
+            setTimeout(animateNextStep, 1200);
+        }
+
+        function lockWagerAsHost() {
+            if (!isHost && document.getElementById('screen-connected').classList.contains('active') && !wagerLocked) {
+                wagerLocked = true;
+                hostReady = true;
+                document.getElementById('player-card-host').classList.add('ready');
+                document.getElementById('player-tag-host').textContent = 'Ready';
+                document.getElementById('wager-locked-badge').classList.add('visible');
+                updateUIForRole();
+                showToast('Host locked wager at $' + wagerLevels[currentWagerIndex].win + '!');
+            }
+        }
+
+        function toggleReady() {
+            if (isHost && !wagerLocked) {
+                wagerLocked = true;
+                hostReady = true;
+                document.getElementById('player-card-host').classList.add('ready');
+                document.getElementById('player-tag-host').textContent = 'Ready';
+                document.getElementById('wager-locked-badge').classList.add('visible');
+                updateUIForRole();
+                showToast('Wager locked at $' + wagerLevels[currentWagerIndex].win + '!');
+
+                // Simulate guest readying up after 2 seconds
+                setTimeout(() => {
+                    if (isHost && document.getElementById('screen-connected').classList.contains('active')) {
+                        guestReady = true;
+                        document.getElementById('player-card-guest').classList.add('ready');
+                        document.getElementById('player-tag-guest').textContent = 'Ready';
+                        showToast('MikeK is ready!');
+
+                        // Start countdown after brief pause
+                        setTimeout(startCountdown, 500);
+                    }
+                }, 2000);
+            } else if (!isHost && wagerLocked && !guestReady) {
+                guestReady = true;
+                document.getElementById('player-card-guest').classList.add('ready');
+                document.getElementById('player-tag-guest').textContent = 'Ready';
+                updateUIForRole();
+                showToast('You are ready!');
+                setTimeout(startCountdown, 500);
+            }
+        }
+
+        function leaveLobby() {
+            hostReady = false;
+            guestReady = false;
+            wagerLocked = false;
+            currentWagerIndex = 0;
+
+            document.getElementById('player-card-host').classList.remove('ready');
+            document.getElementById('player-card-guest').classList.remove('ready');
+            document.getElementById('player-tag-host').textContent = 'Host';
+            document.getElementById('player-tag-host').classList.add('host-tag');
+            document.getElementById('player-tag-guest').textContent = 'Guest';
+            document.getElementById('wager-locked-badge').classList.remove('visible');
+
+            const btn = document.getElementById('ready-btn');
+            btn.classList.remove('ready-state');
+
+            showScreen('screen-lobby-select');
+        }
+
+        function startCountdown() {
+            const overlay = document.getElementById('countdown-overlay');
+            const number = document.getElementById('countdown-number');
+            overlay.classList.add('active');
+
+            let count = 3;
+            number.textContent = count;
+
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    number.textContent = count;
+                } else {
+                    clearInterval(interval);
+                    number.textContent = 'GO!';
+                    setTimeout(() => {
+                        overlay.classList.remove('active');
+                        // Show game screen
+                        startGame();
+                    }, 1000);
+                }
+            }, 1000);
+        }
+
+        function startGame() {
+            // Reset game scores
+            document.getElementById('your-game-score').textContent = '0';
+            document.getElementById('your-game-score').classList.remove('winning');
+            document.getElementById('opponent-game-score').textContent = '0';
+            document.getElementById('opponent-game-score').classList.remove('winning');
+            document.getElementById('game-timer').textContent = '0:30';
+
+            showScreen('screen-game');
+
+            // Determine winner ahead of time
+            const didWin = Math.random() > 0.5;
+
+            // Simulate game with timer countdown and score updates
+            let timeLeft = 30;
+            let yourScore = 0;
+            let opponentScore = 0;
+
+            const gameInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('game-timer').textContent = '0:' + (timeLeft < 10 ? '0' : '') + timeLeft;
+
+                // Random score updates
+                if (Math.random() > 0.4) {
+                    const points = Math.floor(Math.random() * 150) + 50;
+                    if (didWin ? Math.random() > 0.35 : Math.random() > 0.65) {
+                        yourScore += points;
+                    } else {
+                        opponentScore += points;
+                    }
+
+                    document.getElementById('your-game-score').textContent = yourScore;
+                    document.getElementById('opponent-game-score').textContent = opponentScore;
+
+                    // Highlight winning score
+                    if (yourScore > opponentScore) {
+                        document.getElementById('your-game-score').classList.add('winning');
+                        document.getElementById('opponent-game-score').classList.remove('winning');
+                    } else if (opponentScore > yourScore) {
+                        document.getElementById('opponent-game-score').classList.add('winning');
+                        document.getElementById('your-game-score').classList.remove('winning');
+                    }
+                }
+
+                // End game at 0 or after ~5 seconds for demo
+                if (timeLeft <= 25) {
+                    clearInterval(gameInterval);
+                    document.getElementById('game-timer').textContent = '0:00';
+
+                    // Ensure final scores match win/loss outcome
+                    if (didWin && yourScore <= opponentScore) {
+                        yourScore = opponentScore + Math.floor(Math.random() * 200) + 50;
+                        document.getElementById('your-game-score').textContent = yourScore;
+                    } else if (!didWin && opponentScore <= yourScore) {
+                        opponentScore = yourScore + Math.floor(Math.random() * 200) + 50;
+                        document.getElementById('opponent-game-score').textContent = opponentScore;
+                    }
+
+                    // Show post-game after brief delay
+                    setTimeout(() => {
+                        showPostGame(didWin, yourScore, opponentScore);
+                    }, 1500);
+                }
+            }, 200); // Speed up for demo (200ms = 1 second in game)
+        }
+
+        function showPostGame(didWin, yourScore, opponentScore) {
+            const wagerAmount = wagerLevels[currentWagerIndex].win;
+
+            // Update UI based on result
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const resultAmount = document.getElementById('result-amount');
+            const resultLabel = document.getElementById('result-label');
+
+            if (didWin) {
+                resultIcon.className = 'result-icon win';
+                resultIcon.textContent = '🏆';
+                resultTitle.className = 'result-title win';
+                resultTitle.textContent = 'Victory!';
+                resultSubtitle.textContent = 'You defeated MikeK';
+                resultAmount.className = 'result-amount win';
+                resultAmount.textContent = '+$' + wagerAmount.toFixed(2);
+                resultLabel.textContent = 'Winnings';
+            } else {
+                resultIcon.className = 'result-icon loss';
+                resultIcon.textContent = '😢';
+                resultTitle.className = 'result-title loss';
+                resultTitle.textContent = 'Defeat';
+                resultSubtitle.textContent = 'MikeK won this round';
+                resultAmount.className = 'result-amount loss';
+                resultAmount.textContent = '$0';
+                resultLabel.textContent = 'You Won';
+            }
+
+            // Update scores
+            document.getElementById('stat-score').textContent = yourScore.toLocaleString();
+            document.getElementById('stat-opponent').textContent = opponentScore.toLocaleString();
+
+            showScreen('screen-post-game');
+        }
+
+        function requestRematch() {
+            showToast('Rematch requested! Waiting for MikeK...');
+
+            // Simulate opponent accepting after 2 seconds
+            setTimeout(() => {
+                showToast('MikeK accepted! Starting new game...');
+
+                // Reset states
+                hostReady = false;
+                guestReady = false;
+                wagerLocked = false;
+
+                // Go back to connected screen
+                setTimeout(() => {
+                    showScreen('screen-connected');
+
+                    // If guest, simulate host adjusting wager again
+                    if (!isHost) {
+                        currentWagerIndex = Math.floor(Math.random() * 3);
+                        simulateHostAdjustingWager();
+                    }
+                }, 1000);
+            }, 2000);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('visible');
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
